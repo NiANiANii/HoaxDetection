@@ -6,12 +6,16 @@ Tinggal jalankan: python test_interactive.py
 
 import os
 import sys
+import warnings
 
-# Sembunyikan pesan log internal TensorFlow
+# Sembunyikan pesan log internal TensorFlow & warning mask Keras
 os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"
+warnings.filterwarnings("ignore", message=".*does not support masking.*")
 
 import tensorflow as tf
 from tensorflow import keras
+
+from text_utils import clean_text
 
 MODEL_PATH = os.path.join(os.path.dirname(__file__), "models", "hoax_bilstm_model.keras")
 
@@ -49,8 +53,9 @@ def main():
                 print("\nTerima kasih telah menggunakan sistem deteksi hoaks. Sampai jumpa!")
                 break
 
-            # Inferensi langsung teks mentah
-            tensor_in = tf.constant([user_input])
+            # Normalisasi & inferensi teks
+            cleaned_input = clean_text(user_input) or user_input.lower()
+            tensor_in = tf.constant([cleaned_input])
             prob = float(model.predict(tensor_in, verbose=0)[0][0])
             is_hoax = prob >= 0.50
             conf = (prob if is_hoax else 1.0 - prob) * 100.0

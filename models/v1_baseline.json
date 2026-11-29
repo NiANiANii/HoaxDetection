@@ -1,0 +1,53 @@
+{
+  "model_name": "v1 (Original Notebook Model)",
+  "test_samples": 4052,
+  "accuracy": 0.8771,
+  "precision": 0.8271,
+  "recall": 0.9536,
+  "f1": 0.8858,
+  "roc_auc": 0.9586,
+  "prefixed_accuracy": 0.8722,
+  "prefixed_f1": 0.8791,
+  "by_length": {
+    "label_0_4-10": {
+      "count": 350,
+      "accuracy": 0.4571
+    },
+    "label_0_11-15": {
+      "count": 510,
+      "accuracy": 0.7255
+    },
+    "label_0_16-25": {
+      "count": 426,
+      "accuracy": 0.8944
+    },
+    "label_0_26-40": {
+      "count": 458,
+      "accuracy": 0.9432
+    },
+    "label_0_41+": {
+      "count": 282,
+      "accuracy": 0.9894
+    },
+    "label_1_4-10": {
+      "count": 350,
+      "accuracy": 0.9943
+    },
+    "label_1_11-15": {
+      "count": 510,
+      "accuracy": 0.9843
+    },
+    "label_1_16-25": {
+      "count": 426,
+      "accuracy": 0.946
+    },
+    "label_1_26-40": {
+      "count": 458,
+      "accuracy": 0.9301
+    },
+    "label_1_41+": {
+      "count": 282,
+      "accuracy": 0.8972
+    }
+  }
+}

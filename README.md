@@ -12,8 +12,15 @@ Deteksi Berita Hoax/
 │   ├── komdigi_hoaks.csv           # Dataset mentah 17.185 artikel laporan penanganan hoaks
 │   └── komdigi_hoaks.json
 ├── deteksi_hoaks_lstm.ipynb        # [UTAMA] Jupyter Notebook standar Google Colab
+├── train_model.py                  # Script pelatihan ulang model (.keras) anti length-bias & leak-free
+├── text_utils.py                   # Utilitas normalisasi teks & ekstraksi klaim/fakta
+├── app.py                          # Dashboard visual interaktif (Streamlit + Plotly)
+├── assets/                         # Ikon SVG kustom (brand_logo.svg, brand_mark.svg, icons.py) & style.css
+├── .streamlit/config.toml          # Konfigurasi tema dashboard
+├── run_dashboard.bat               # Launcher cepat dashboard untuk Windows
 ├── models/
-│   └── hoax_bilstm_model.keras     # [HASIL MODEL] File model .keras end-to-end siap pakai
+│   ├── hoax_bilstm_model.keras     # [HASIL MODEL] File model .keras end-to-end siap pakai
+│   └── model_metrics.json          # Metrik evaluasi & history pelatihan untuk dashboard
 ├── plots/
 │   ├── training_history.png        # Grafik riwayat Loss & Accuracy per Epoch
 │   └── confusion_matrix.png        # Heatmap Confusion Matrix pada Test Set
@@ -75,7 +82,30 @@ Deteksi Berita Hoax/
 
 ---
 
-## 📊 Integrasi ke Web Dashboard
+## 📊 Menjalankan Dashboard Visual (Streamlit + Plotly)
+
+1. **Install dependensi** (jika belum):
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. *(Opsional)* **Latih ulang model `.keras` & regenerasi metrik**:
+   ```bash
+   python train_model.py
+   ```
+3. **Jalankan Dashboard**:
+   ```bash
+   python -m streamlit run app.py
+   ```
+   *(Atau di Windows klik dua kali `run_dashboard.bat`)*
+
+Dashboard menyediakan 3 tab utama:
+- **Deteksi Real-Time & Explainability**: Uji kalimat tunggal, gauge probabilitas, cakupan kosakata (`[UNK]`), sensitivitas kata (*leave-one-out*), uji prefiks, serta deteksi batch CSV.
+- **Evaluasi Model & Analisis Bias**: Grafik *Training History*, *Confusion Matrix*, kurva *ROC-AUC*, perbandingan akurasi per panjang kata (`v1` vs `v2`), inspeksi kesalahan, dan *Adversarial Stress Test*.
+- **Eksplorasi Dataset Komdigi**: Tren publikasi bulanan, distribusi topik, distribusi panjang kata data latih, kata dominan, dan artikel dengan `view_count` tertinggi.
+
+---
+
+## 📊 Integrasi ke Web Dashboard (API Eksternal)
 
 Untuk rekan pengembang web yang bertugas membangun dashboard website, lihat file **[INTEGRATION_GUIDE.md](INTEGRATION_GUIDE.md)** untuk:
 - Cara memuat model `.keras` dengan 3 baris kode.
