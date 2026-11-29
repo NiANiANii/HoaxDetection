@@ -5,13 +5,17 @@ Dibuat untuk referensi integrasi ke Web Dashboard.
 
 import sys
 import os
+import warnings
 import numpy as np
 
-# Suppress TensorFlow logging info
+# Suppress TensorFlow logging info & harmless Bidirectional masking warning
 os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
+warnings.filterwarnings("ignore", message=".*does not support masking.*")
 
 import tensorflow as tf
 from tensorflow import keras
+
+from text_utils import clean_text
 
 MODEL_PATH = os.path.join(os.path.dirname(__file__), "models", "hoax_bilstm_model.keras")
 
@@ -25,8 +29,9 @@ def load_hoax_detector(model_path=MODEL_PATH):
     return model
 
 def predict_news(model, text: str) -> dict:
-    # Model menerima tensor string teks mentah secara langsung
-    input_data = tf.constant([text])
+    # Normalisasi teks agar konsisten dengan preprocessing pelatihan
+    cleaned = clean_text(text) or text.strip().lower()
+    input_data = tf.constant([cleaned])
     probability = float(model.predict(input_data, verbose=0)[0][0])
     
     is_hoax = probability >= 0.50
