@@ -1,0 +1,437 @@
+/* VeriFakta Editorial Analytics Stylesheet (Client-Side Light/Dark Adaptive via light-dark()) */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+
+html, body, [class*="css"] {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* 60-30-10 Design Tokens bound to .stApp color-scheme (switches instantaneously in browser) */
+.stApp {
+    --vf-bg: light-dark(#F5F4F0, #0F1115);
+    --vf-surface: light-dark(#FFFFFF, #171A21);
+    --vf-surface-alt: light-dark(#EFECE6, #1E222B);
+    --vf-border: light-dark(#E2DFD7, #262B36);
+    --vf-text: light-dark(#18181B, #F4F4F5);
+    --vf-text-soft: light-dark(#3F3F46, #D4D4D8);
+    --vf-muted: light-dark(#6B7280, #A1A1AA);
+    --vf-accent: light-dark(#3730A3, #818CF8);
+    --vf-accent-solid: light-dark(#3730A3, #6366F1);
+    --vf-accent-soft: light-dark(rgba(55, 48, 163, 0.10), rgba(99, 102, 241, 0.16));
+    --vf-hoax: light-dark(#DC2626, #F87171);
+    --vf-hoax-bg: light-dark(#FEF2F2, rgba(220, 38, 38, 0.14));
+    --vf-hoax-border: light-dark(#FECACA, rgba(248, 113, 113, 0.35));
+    --vf-fact: light-dark(#059669, #34D399);
+    --vf-fact-bg: light-dark(#ECFDF5, rgba(5, 150, 105, 0.14));
+    --vf-fact-border: light-dark(#A7F3D0, rgba(52, 211, 153, 0.35));
+    --vf-warn: light-dark(#D97706, #FBBF24);
+    --vf-warn-bg: light-dark(#FFFBEB, rgba(217, 119, 6, 0.14));
+    --vf-warn-border: light-dark(#FDE68A, rgba(251, 191, 36, 0.35));
+    --vf-track-bg: light-dark(#EAE7E0, #1E222B);
+    --vf-tok-bg: light-dark(#F5F4F0, #1E222B);
+    --vf-tok-border: light-dark(#E2DFD7, #303644);
+}
+
+/* Header & Top Padding — clears Streamlit Deploy & 3-dot toolbar cleanly */
+[data-testid="stHeader"] {
+    background: transparent !important;
+    backdrop-filter: blur(8px);
+}
+
+.block-container {
+    padding-top: 4.5rem !important;
+    padding-bottom: 3rem !important;
+    max-width: 1320px;
+}
+
+/* Editorial Top Header */
+.vf-topbar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 0 16px 0;
+    border-bottom: 1px solid var(--vf-border);
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+.vf-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.vf-brand-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    background: var(--vf-accent-solid);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #FFFFFF;
+}
+
+.vf-eyebrow {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--vf-accent);
+    margin-bottom: 3px;
+}
+
+.vf-brand-title {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--vf-text);
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+}
+
+.vf-brand-sub {
+    font-size: 0.86rem;
+    color: var(--vf-muted);
+    margin-top: 3px;
+}
+
+.vf-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 13px;
+    background: var(--vf-surface);
+    border: 1px solid var(--vf-border);
+    border-radius: 999px;
+    font-size: 0.79rem;
+    font-weight: 500;
+    color: var(--vf-text-soft);
+    font-variant-numeric: tabular-nums;
+}
+
+.vf-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--vf-fact);
+    display: inline-block;
+}
+
+/* Section Heading */
+.vf-section-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 2px 0 8px 0;
+    color: var(--vf-accent);
+}
+
+.vf-section-title {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--vf-text);
+    letter-spacing: -0.01em;
+}
+
+.vf-section-sub {
+    font-size: 0.82rem;
+    color: var(--vf-muted);
+    margin-bottom: 10px;
+}
+
+.vf-hint-label {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--vf-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-top: 6px;
+    margin-bottom: 4px;
+}
+
+/* KPI Metric Card Polish */
+[data-testid="stMetric"] {
+    background-color: var(--vf-surface) !important;
+    border-radius: 12px !important;
+    padding: 16px 18px !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+[data-testid="stMetricLabel"] {
+    font-size: 0.74rem !important;
+    font-weight: 600 !important;
+    color: var(--vf-muted) !important;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+[data-testid="stMetricValue"] {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-size: 1.65rem !important;
+    font-weight: 700 !important;
+    color: var(--vf-text) !important;
+    font-variant-numeric: tabular-nums;
+}
+
+[data-testid="stVerticalBlockBorderWrapper"] {
+    border-radius: 12px !important;
+}
+
+/* Semantic Verdict Banner */
+.vf-verdict {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 18px;
+    border-radius: 10px;
+    border: 1px solid;
+    margin-bottom: 16px;
+}
+
+.vf-verdict--hoax {
+    background: var(--vf-hoax-bg);
+    border-color: var(--vf-hoax-border);
+    color: var(--vf-hoax);
+}
+
+.vf-verdict--fact {
+    background: var(--vf-fact-bg);
+    border-color: var(--vf-fact-border);
+    color: var(--vf-fact);
+}
+
+.vf-verdict--warn {
+    background: var(--vf-warn-bg);
+    border-color: var(--vf-warn-border);
+    color: var(--vf-warn);
+}
+
+.vf-verdict-title {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+}
+
+.vf-verdict-meta {
+    font-size: 0.86rem;
+    color: var(--vf-text-soft);
+    margin-top: 4px;
+    font-variant-numeric: tabular-nums;
+}
+
+.vf-verdict-advice {
+    font-size: 0.84rem;
+    color: var(--vf-muted);
+    margin-top: 8px;
+    line-height: 1.5;
+}
+
+/* Borderless 3-Stat Strip inside Verdict Card */
+.vf-stat-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--vf-border);
+    padding-top: 14px;
+    gap: 12px;
+}
+
+.vf-stat-item {
+    padding-right: 12px;
+    border-right: 1px solid var(--vf-border);
+}
+
+.vf-stat-item:last-child {
+    border-right: none;
+    padding-right: 0;
+}
+
+.vf-stat-k {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--vf-muted);
+}
+
+.vf-stat-v {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--vf-text);
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+}
+
+.vf-stat-sub {
+    font-size: 0.76rem;
+    color: var(--vf-muted);
+    margin-top: 1px;
+}
+
+/* Sleek Linear Risk Bar */
+.vf-risk-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+}
+
+.vf-risk-number {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: var(--vf-text);
+    font-variant-numeric: tabular-nums;
+}
+
+.vf-risk-zone {
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.vf-risk-zone--hoax { color: var(--vf-hoax); }
+.vf-risk-zone--fact { color: var(--vf-fact); }
+.vf-risk-zone--warn { color: var(--vf-warn); }
+
+.vf-risk-track {
+    position: relative;
+    height: 12px;
+    border-radius: 999px;
+    background: var(--vf-track-bg);
+    border: 1px solid var(--vf-border);
+    overflow: visible;
+    margin: 10px 0 8px 0;
+}
+
+.vf-risk-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.25s ease;
+}
+
+.vf-risk-fill--hoax { background: var(--vf-hoax); }
+.vf-risk-fill--fact { background: var(--vf-fact); }
+.vf-risk-fill--warn { background: var(--vf-warn); }
+
+.vf-risk-thresh {
+    position: absolute;
+    top: -4px;
+    bottom: -4px;
+    width: 2.5px;
+    background: var(--vf-text);
+    border-radius: 2px;
+}
+
+.vf-risk-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.74rem;
+    color: var(--vf-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Prefix Compare Row */
+.vf-compare-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--vf-surface-alt);
+    border: 1px solid var(--vf-border);
+    font-size: 0.83rem;
+    margin-top: 14px;
+    font-variant-numeric: tabular-nums;
+    color: var(--vf-text-soft);
+}
+
+.vf-compare-val {
+    font-weight: 700;
+    color: var(--vf-text);
+}
+
+/* Token Pills */
+.vf-token-wrap {
+    line-height: 1.95;
+    padding: 4px 0;
+}
+
+.vf-token {
+    display: inline-block;
+    margin: 2px 3px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.vf-token--known {
+    background: var(--vf-tok-bg);
+    color: var(--vf-text);
+    border: 1px solid var(--vf-tok-border);
+}
+
+.vf-token--unknown {
+    background: var(--vf-hoax-bg);
+    color: var(--vf-hoax);
+    border: 1px solid var(--vf-hoax-border);
+}
+
+.vf-token--trunc {
+    background: var(--vf-tok-bg);
+    color: var(--vf-muted);
+    border: 1px dashed var(--vf-tok-border);
+}
+
+/* Sidebar Spec Table */
+.vf-spec-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.81rem;
+}
+
+.vf-spec-table td {
+    padding: 6px 0;
+    border-bottom: 1px solid var(--vf-border);
+}
+
+.vf-spec-table td:first-child {
+    color: var(--vf-muted);
+}
+
+.vf-spec-table td:last-child {
+    text-align: right;
+    font-weight: 600;
+    color: var(--vf-text);
+    font-variant-numeric: tabular-nums;
+}
+
+/* 60-30-10 Swatch Bar */
+.vf-palette-wrap {
+    margin-top: 18px;
+    font-size: 0.75rem;
+    color: var(--vf-muted);
+}
+
+.vf-palette-bar {
+    display: flex;
+    height: 6px;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--vf-border);
+    margin: 8px 0 6px 0;
+}
+
+.vf-palette-60 { width: 60%; background: var(--vf-bg); }
+.vf-palette-30 { width: 30%; background: var(--vf-surface); }
+.vf-palette-10 { width: 10%; background: var(--vf-accent-solid); }
+
+footer {
+    visibility: hidden;
+}
