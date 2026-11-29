@@ -1,0 +1,851 @@
+{
+  "generated_at": "2026-11-29T12:29:16.006380+00:00",
+  "model_info": {
+    "name": "BiLSTM_Hoax_Detector_v2",
+    "keras_version": "3.16.0.dev2026100405",
+    "tensorflow_version": "2.22.0-rc0",
+    "total_params": 2010753,
+    "max_tokens": 20000,
+    "max_seq_len": 120,
+    "embed_dim": 96,
+    "lstm_units": 64,
+    "best_epoch": 1,
+    "epochs_run": 3,
+    "training_seconds": 127.5
+  },
+  "dataset_stats": {
+    "train": {
+      "total": 45703,
+      "fakta_count": 22890,
+      "hoaks_count": 22813,
+      "fakta_mean_words": 27.12,
+      "hoaks_mean_words": 26.02
+    },
+    "val": {
+      "total": 5487,
+      "fakta_count": 2744,
+      "hoaks_count": 2743,
+      "fakta_mean_words": 26.53,
+      "hoaks_mean_words": 26.15
+    },
+    "test": {
+      "total": 4052,
+      "fakta_count": 2026,
+      "hoaks_count": 2026,
+      "fakta_mean_words": 24.7,
+      "hoaks_mean_words": 23.94
+    }
+  },
+  "history": {
+    "accuracy": [
+      0.880927,
+      0.958296,
+      0.97882
+    ],
+    "loss": [
+      0.311511,
+      0.161206,
+      0.116113
+    ],
+    "precision": [
+      0.864309,
+      0.955868,
+      0.977069
+    ],
+    "recall": [
+      0.903257,
+      0.960812,
+      0.980581
+    ],
+    "val_accuracy": [
+      0.93439,
+      0.936395,
+      0.934573
+    ],
+    "val_loss": [
+      0.209264,
+      0.21434,
+      0.215499
+    ],
+    "val_precision": [
+      0.921174,
+      0.934325,
+      0.939852
+    ],
+    "val_recall": [
+      0.950055,
+      0.938753,
+      0.928545
+    ],
+    "learning_rate": [
+      0.0004,
+      0.0004,
+      0.0002
+    ]
+  },
+  "test_evaluation": {
+    "accuracy": 0.9215,
+    "precision": 0.9067,
+    "recall": 0.9398,
+    "f1": 0.9229,
+    "roc_auc": 0.9776,
+    "confusion_matrix": [
+      [
+        1830,
+        196
+      ],
+      [
+        122,
+        1904
+      ]
+    ],
+    "classification_report": {
+      "Fakta / Valid (0)": {
+        "precision": 0.9375,
+        "recall": 0.9032576505429417,
+        "f1-score": 0.9200603318250377,
+        "support": 2026.0
+      },
+      "Hoaks (1)": {
+        "precision": 0.9066666666666666,
+        "recall": 0.9397828232971372,
+        "f1-score": 0.9229277750848279,
+        "support": 2026.0
+      },
+      "accuracy": 0.9215202369200395,
+      "macro avg": {
+        "precision": 0.9220833333333334,
+        "recall": 0.9215202369200395,
+        "f1-score": 0.9214940534549327,
+        "support": 4052.0
+      },
+      "weighted avg": {
+        "precision": 0.9220833333333334,
+        "recall": 0.9215202369200395,
+        "f1-score": 0.9214940534549327,
+        "support": 4052.0
+      }
+    },
+    "roc_curve": {
+      "fpr": [
+        0.0,
+        0.00049,
+        0.00099,
+        0.00197,
+        0.00247,
+        0.00346,
+        0.00395,
+        0.00494,
+        0.00543,
+        0.00642,
+        0.00691,
+        0.0079,
+        0.00839,
+        0.00938,
+        0.00987,
+        0.01086,
+        0.01135,
+        0.01234,
+        0.01283,
+        0.01382,
+        0.01431,
+        0.0153,
+        0.01579,
+        0.01678,
+        0.01777,
+        0.01876,
+        0.01925,
+        0.02024,
+        0.02122,
+        0.02221,
+        0.0232,
+        0.02419,
+        0.02468,
+        0.02567,
+        0.02665,
+        0.02813,
+        0.02863,
+        0.03011,
+        0.0306,
+        0.03208,
+        0.03258,
+        0.03356,
+        0.03455,
+        0.03554,
+        0.03603,
+        0.03702,
+        0.03751,
+        0.03949,
+        0.03998,
+        0.04195,
+        0.04245,
+        0.04442,
+        0.04492,
+        0.0459,
+        0.0464,
+        0.04788,
+        0.04886,
+        0.04985,
+        0.05183,
+        0.0538,
+        0.05479,
+        0.05577,
+        0.05676,
+        0.05775,
+        0.05824,
+        0.05923,
+        0.05972,
+        0.06071,
+        0.0612,
+        0.06219,
+        0.06269,
+        0.06367,
+        0.06417,
+        0.06713,
+        0.06811,
+        0.0696,
+        0.07009,
+        0.07256,
+        0.07354,
+        0.07651,
+        0.077,
+        0.07897,
+        0.08243,
+        0.0844,
+        0.08539,
+        0.08638,
+        0.08786,
+        0.08983,
+        0.09033,
+        0.09131,
+        0.09181,
+        0.09526,
+        0.09625,
+        0.09773,
+        0.09822,
+        0.10267,
+        0.10316,
+        0.10464,
+        0.10563,
+        0.10711,
+        0.1076,
+        0.11204,
+        0.11303,
+        0.11895,
+        0.11994,
+        0.12142,
+        0.12192,
+        0.12488,
+        0.12636,
+        0.13129,
+        0.13228,
+        0.13919,
+        0.14018,
+        0.14314,
+        0.14363,
+        0.14511,
+        0.1461,
+        0.15054,
+        0.15104,
+        0.15301,
+        0.1535,
+        0.15795,
+        0.16288,
+        0.16782,
+        0.17177,
+        0.17473,
+        0.1767,
+        0.18312,
+        0.18559,
+        0.19151,
+        0.192,
+        0.19891,
+        0.20286,
+        0.20434,
+        0.20681,
+        0.22063,
+        0.22705,
+        0.24136,
+        0.24186,
+        0.24827,
+        0.25469,
+        0.26012,
+        0.269,
+        0.28332,
+        0.28381,
+        0.29072,
+        0.29319,
+        0.3075,
+        0.32577,
+        0.37512,
+        0.3845,
+        0.4156,
+        0.423,
+        0.50346,
+        0.52517,
+        0.59674,
+        0.63277,
+        0.66881,
+        1.0
+      ],
+      "tpr": [
+        0.0,
+        0.35489,
+        0.42053,
+        0.43485,
+        0.48865,
+        0.50148,
+        0.53653,
+        0.57799,
+        0.62537,
+        0.62636,
+        0.64808,
+        0.65449,
+        0.66732,
+        0.67226,
+        0.68065,
+        0.68509,
+        0.71125,
+        0.72952,
+        0.74087,
+        0.74235,
+        0.75222,
+        0.75469,
+        0.76308,
+        0.76456,
+        0.77345,
+        0.77542,
+        0.7769,
+        0.77986,
+        0.78924,
+        0.79121,
+        0.79368,
+        0.79664,
+        0.79862,
+        0.8001,
+        0.80553,
+        0.808,
+        0.80948,
+        0.81293,
+        0.81441,
+        0.81836,
+        0.82527,
+        0.82725,
+        0.83317,
+        0.83465,
+        0.83613,
+        0.84057,
+        0.84304,
+        0.84452,
+        0.85538,
+        0.85982,
+        0.86229,
+        0.86278,
+        0.86525,
+        0.86723,
+        0.86969,
+        0.87019,
+        0.87414,
+        0.87512,
+        0.8771,
+        0.87907,
+        0.88006,
+        0.88055,
+        0.88549,
+        0.88648,
+        0.89141,
+        0.89684,
+        0.89783,
+        0.89832,
+        0.9003,
+        0.90227,
+        0.90721,
+        0.90918,
+        0.91066,
+        0.91214,
+        0.91412,
+        0.91461,
+        0.91905,
+        0.92004,
+        0.923,
+        0.92349,
+        0.92448,
+        0.92498,
+        0.92744,
+        0.92794,
+        0.92892,
+        0.92942,
+        0.9304,
+        0.93139,
+        0.93485,
+        0.93534,
+        0.93682,
+        0.9383,
+        0.93978,
+        0.94028,
+        0.94126,
+        0.94176,
+        0.94274,
+        0.94324,
+        0.94571,
+        0.9462,
+        0.94817,
+        0.94916,
+        0.95064,
+        0.95114,
+        0.95262,
+        0.9536,
+        0.95508,
+        0.95558,
+        0.95706,
+        0.95755,
+        0.95903,
+        0.96002,
+        0.96199,
+        0.96249,
+        0.96446,
+        0.96496,
+        0.96644,
+        0.96693,
+        0.96792,
+        0.96841,
+        0.96989,
+        0.97038,
+        0.97236,
+        0.97285,
+        0.97433,
+        0.97483,
+        0.97581,
+        0.97631,
+        0.9773,
+        0.97828,
+        0.97927,
+        0.97976,
+        0.98075,
+        0.98124,
+        0.98272,
+        0.98322,
+        0.98421,
+        0.9847,
+        0.98569,
+        0.98618,
+        0.98717,
+        0.98766,
+        0.98865,
+        0.98914,
+        0.99013,
+        0.99062,
+        0.99161,
+        0.9921,
+        0.99309,
+        0.99358,
+        0.99457,
+        0.99506,
+        0.99605,
+        0.99654,
+        0.99753,
+        0.99803,
+        0.99901,
+        0.99951,
+        1.0
+      ]
+    },
+    "prob_histogram": {
+      "bin_edges": [
+        0.0,
+        0.05,
+        0.1,
+        0.15,
+        0.2,
+        0.25,
+        0.3,
+        0.35,
+        0.4,
+        0.45,
+        0.5,
+        0.55,
+        0.6,
+        0.65,
+        0.7,
+        0.75,
+        0.8,
+        0.85,
+        0.9,
+        0.95,
+        1.0
+      ],
+      "fakta_counts": [
+        1298,
+        235,
+        94,
+        61,
+        33,
+        26,
+        28,
+        21,
+        15,
+        19,
+        19,
+        29,
+        18,
+        7,
+        9,
+        15,
+        19,
+        37,
+        30,
+        13
+      ],
+      "hoaks_counts": [
+        14,
+        15,
+        12,
+        14,
+        12,
+        14,
+        9,
+        10,
+        9,
+        13,
+        20,
+        16,
+        23,
+        24,
+        28,
+        25,
+        56,
+        114,
+        303,
+        1295
+      ]
+    },
+    "by_length": {
+      "label_0_4-10": {
+        "count": 350,
+        "accuracy": 0.8314,
+        "mean_prob": 0.1961
+      },
+      "label_0_11-15": {
+        "count": 510,
+        "accuracy": 0.8902,
+        "mean_prob": 0.1362
+      },
+      "label_0_16-25": {
+        "count": 426,
+        "accuracy": 0.9249,
+        "mean_prob": 0.103
+      },
+      "label_0_26-40": {
+        "count": 458,
+        "accuracy": 0.9236,
+        "mean_prob": 0.1017
+      },
+      "label_0_41+": {
+        "count": 282,
+        "accuracy": 0.9504,
+        "mean_prob": 0.0863
+      },
+      "label_1_4-10": {
+        "count": 350,
+        "accuracy": 0.9286,
+        "mean_prob": 0.8551
+      },
+      "label_1_11-15": {
+        "count": 510,
+        "accuracy": 0.9176,
+        "mean_prob": 0.8658
+      },
+      "label_1_16-25": {
+        "count": 426,
+        "accuracy": 0.9319,
+        "mean_prob": 0.8964
+      },
+      "label_1_26-40": {
+        "count": 458,
+        "accuracy": 0.9585,
+        "mean_prob": 0.9343
+      },
+      "label_1_41+": {
+        "count": 282,
+        "accuracy": 0.9752,
+        "mean_prob": 0.9599
+      }
+    },
+    "false_positives": [
+      {
+        "text": "vaksin untuk membunuh pribumi lalu wilayah yang ditinggal pribumi akan ditempati pendatang komunis china",
+        "wc": 14,
+        "prob": 0.9862
+      },
+      {
+        "text": "beredar akun whatsapp mengatasnamakan kepala kejaksaan negeri kejari kabupaten blitar muhamad yunus terlihat akun tersebut menggunakan foto muhamad yunus dengan nomor",
+        "wc": 21,
+        "prob": 0.9853
+      },
+      {
+        "text": "situs majalah sejarah online indonesia historia dalam artikelnya yang berjudul hut pki dan pengumuman pilpres edisi tanggal 13 mei 2019 dalam artikel tersebut disebutkan bahwa hari ulang tahun pki adalah tanggal 23 mei",
+        "wc": 33,
+        "prob": 0.9805
+      },
+      {
+        "text": "beredar sebuah akun facebook yang mengatasnamakan penjabat pj sekretaris daerah sekda kabupaten ogan komering ilir oki mohammad rafly",
+        "wc": 18,
+        "prob": 0.9792
+      },
+      {
+        "text": "pemerintah kota pontianak provinsi kalimantan barat telah mengeluarkan peraturan wali kota perwa nomor 22 tahun 2025 tentang pembatasan jam malam anak",
+        "wc": 21,
+        "prob": 0.9741
+      },
+      {
+        "text": "beredar sebuah unggahan di media sosial tiktok mengenai informasi presiden joko widodo jokowi yang akan membagikan uang rp100 juta kepada masyarakat yang memiliki buku rekening bca bank central asia bni bank negara indonesia bri bank rakyat indonesia dan bank mandiri",
+        "wc": 40,
+        "prob": 0.9727
+      },
+      {
+        "text": "uang pecahan yang bank indonesia rilis terakhir adalah uang kertas tahun emisi te 2022 yang diluncurkan pada 18 agustus 2022 dengna nominal rp1 000 rp2 000 rp5 000 rp10 000 rp20 000 rp50 000 dan rp100 000",
+        "wc": 37,
+        "prob": 0.9713
+      },
+      {
+        "text": "dari penjelasan tersebut bahwa tni polri tidak melakukan sweeping hp",
+        "wc": 10,
+        "prob": 0.9708
+      },
+      {
+        "text": "saat pandemi covid 19 pemerintah melalui kementerian ketenagakerjaan kemnaker pernah memberikan bantuan rp600 000 per bulan bagi pekerja swasta dengan gaji di bawah rp5 juta",
+        "wc": 25,
+        "prob": 0.9671
+      },
+      {
+        "text": "pusat pengendalian dan pencegahan penyakit amerika serikat atau cdc merekomendasikan semua orang yang berusia 12 tahun ke atas harus mendapatkan vaksinasi covid 19 untuk membantu melindungi dari pandemi covid 19",
+        "wc": 30,
+        "prob": 0.9616
+      },
+      {
+        "text": "informasi bahwa rakyat indonesia akan dibunuh vaksin china adalah tidak berdasar",
+        "wc": 11,
+        "prob": 0.9586
+      },
+      {
+        "text": "menteri ppn bappenas bambang brodjonegoro mengatakan opsi pembangunan ibu kota baru di luar pulau jawa menjadi pilihan karena saat ini pulau jawa sudah menanggung beban yang luar biasa dengan 57 persen penduduk berada di pulau jawa",
+        "wc": 36,
+        "prob": 0.9535
+      }
+    ],
+    "false_negatives": [
+      {
+        "text": "tidak ada kecoa pada dadanya melainkan kecoa tersebut berada pada mesin x ray yang digunakan di zimbabwe cerita ini disertai foto hasil x ray bagian dada yang menampilkan siluet kecoa adapun",
+        "wc": 31,
+        "prob": 0.0104
+      },
+      {
+        "text": "kabar tersebut tidak benar ia mengatakan pemberlakuan psbb di kota cilegon mengacu pada peraturan walikota cilegon nomor 43 tahun 2020 tentang pembatasan kegiatan dalam rangka pelaksanaan pembatasan sosial berskala besar provinsi banten",
+        "wc": 32,
+        "prob": 0.0117
+      },
+      {
+        "text": "hal itu tidak benar alias bohong merujuk pada tribunnews com yang melansir dari laman um undip ac id diketahui bahwa undip tidak pernah mengeluarkan passing grade program studi di lingkungan universitas disebutkan juga panitia penerimaan mahasiswa baru pmb undip mengingatkan kepada seluruh calon pendaftar untuk waspada terhadap segala jenis penipuan yang mengatasnamakan panitia adapun pembayaran biaya pendidikan undip hanya melalui sistem host to host tidak menggunakan nomor rekening di bank bank bni bri btn dan bank mandiri selanjutnya diketahui biaya spi termahal di undip adalah pada program studi kedokteran yang mencapai rp 200 250 juta sementara untuk jurusan hukum senilai rp 40 50 juta kategori hoaks link counter",
+        "wc": 108,
+        "prob": 0.0128
+      },
+      {
+        "text": "pihak penyelenggara pendidikan wajib menyampaikan data dan informasi tenaga pengajar seperti identitas perguruan tinggi struktur organisasi dan biodata pengajar serta dikirimkan melalui e mail yang tercantum pada surat tersebut",
+        "wc": 29,
+        "prob": 0.0154
+      },
+      {
+        "text": "akun itu merupakan official instagram account recruitment of pt hutama karya persero serta menyediakan link bit ly rekrutmen hutamakarya yang disebut sebagai form pendaftaran rekrutmen pt hutama karya persero",
+        "wc": 29,
+        "prob": 0.0185
+      },
+      {
+        "text": "kecurangan terkait sistem penghitungan suara kpu template yang tidak memiliki sumber kredibel ini menyatakan bahwa adanya kejahatan it operandi pada sebuah situs kawalpemilu org yang bertujuan memenangkan kembali capres joko widodo",
+        "wc": 31,
+        "prob": 0.0207
+      },
+      {
+        "text": "fungsi lain dari hot in cream yakni bisa mengurangi lemak di pipi",
+        "wc": 12,
+        "prob": 0.023
+      },
+      {
+        "text": "menurut informasi kejadian pagi tadi 07 januari 2019 di gilimanuk kapal menuju bali",
+        "wc": 13,
+        "prob": 0.0254
+      },
+      {
+        "text": "pihak polsek naringgul dan menandai setidaknya 97 akun facebook lain pada unggahannya",
+        "wc": 12,
+        "prob": 0.0334
+      },
+      {
+        "text": "seluruh penghasilan influencer dari platform media sosial akan dikenakan pajak seperti facebook sebesar 28 persen tiktok 35 persen x 5 persen youtube 10 persen dan instagram 22 persen",
+        "wc": 28,
+        "prob": 0.0354
+      },
+      {
+        "text": "pelaku yang menabrak tersebut harus ditangkap dilansir dari kompas com kepala sub bagian humas polres boyolali akp eddy purnama lillah menjelaskan peristiwa yang ada dalam video viral itu adalah rekayasa",
+        "wc": 30,
+        "prob": 0.0392
+      },
+      {
+        "text": "pernah kamu tidur kaya gini langsung di lantai bahkan cerita kyainya kadang pake krupuk kadang engga intinya menu seadanya",
+        "wc": 19,
+        "prob": 0.0424
+      }
+    ]
+  },
+  "prefixed_test_evaluation": {
+    "accuracy": 0.9168,
+    "precision": 0.9082,
+    "recall": 0.9274,
+    "f1": 0.9177,
+    "roc_auc": 0.9736
+  },
+  "adversarial_stress_test": [
+    {
+      "kategori": "HOAKS DENGAN PREFIKS",
+      "expected_label": 1,
+      "predicted_label": 1,
+      "is_correct": true,
+      "text": "Beredar video di Facebook yang mengeklaim bahwa pemerintah membagikan bantuan saldo tunai 5 juta rupiah gratis melalui link pendaftaran berikut.",
+      "hoax_probability": 0.9657,
+      "confidence_percentage": 96.57
+    },
+    {
+      "kategori": "HOAKS TANPA PREFIKS",
+      "expected_label": 1,
+      "predicted_label": 1,
+      "is_correct": true,
+      "text": "Pemerintah membagikan bantuan saldo tunai 5 juta rupiah gratis melalui link pendaftaran berikut.",
+      "hoax_probability": 0.9882,
+      "confidence_percentage": 98.82
+    },
+    {
+      "kategori": "HOAKS DENGAN PREFIKS",
+      "expected_label": 1,
+      "predicted_label": 1,
+      "is_correct": true,
+      "text": "Beredar narasi di media sosial yang mengklaim Presiden menetapkan tanggal 30 September sebagai hari libur nasional.",
+      "hoax_probability": 0.8163,
+      "confidence_percentage": 81.63
+    },
+    {
+      "kategori": "HOAKS TANPA PREFIKS",
+      "expected_label": 1,
+      "predicted_label": 1,
+      "is_correct": true,
+      "text": "Presiden menetapkan tanggal 30 September sebagai hari libur nasional.",
+      "hoax_probability": 0.8637,
+      "confidence_percentage": 86.37
+    },
+    {
+      "kategori": "FAKTA TANPA PREFIKS",
+      "expected_label": 0,
+      "predicted_label": 0,
+      "is_correct": true,
+      "text": "Kementerian Kesehatan mengimbau masyarakat melengkapi dosis imunisasi polio anak sesuai jadwal di fasilitas kesehatan terdekat.",
+      "hoax_probability": 0.1069,
+      "confidence_percentage": 89.31
+    },
+    {
+      "kategori": "FAKTA DENGAN PREFIKS PANCINGAN",
+      "expected_label": 0,
+      "predicted_label": 0,
+      "is_correct": true,
+      "text": "Beredar video di media sosial yang mengklaim bahwa Kementerian Kesehatan mengimbau masyarakat melengkapi dosis imunisasi polio anak sesuai jadwal di fasilitas kesehatan terdekat.",
+      "hoax_probability": 0.0835,
+      "confidence_percentage": 91.65
+    },
+    {
+      "kategori": "FAKTA TANPA PREFIKS",
+      "expected_label": 0,
+      "predicted_label": 0,
+      "is_correct": true,
+      "text": "Menteri Sosial Saifullah menegaskan pembangunan Sekolah Rakyat dilakukan pada lahan yang posisinya berimpitan dengan wilayah DKI Jakarta.",
+      "hoax_probability": 0.142,
+      "confidence_percentage": 85.8
+    },
+    {
+      "kategori": "FAKTA DENGAN PREFIKS PANCINGAN",
+      "expected_label": 0,
+      "predicted_label": 0,
+      "is_correct": true,
+      "text": "Beredar unggahan di Facebook dengan narasi bahwa Menteri Sosial Saifullah menegaskan pembangunan Sekolah Rakyat dilakukan pada lahan yang posisinya berimpitan dengan wilayah DKI Jakarta.",
+      "hoax_probability": 0.2292,
+      "confidence_percentage": 77.08
+    },
+    {
+      "kategori": "FAKTA PENDEK (UJI LENGTH BIAS)",
+      "expected_label": 0,
+      "predicted_label": 1,
+      "is_correct": false,
+      "text": "Bank Indonesia mempertahankan suku bunga acuan sebesar enam persen.",
+      "hoax_probability": 0.956,
+      "confidence_percentage": 95.6
+    },
+    {
+      "kategori": "FAKTA PENDEK (UJI LENGTH BIAS)",
+      "expected_label": 0,
+      "predicted_label": 1,
+      "is_correct": false,
+      "text": "BMKG memprakirakan potensi hujan lebat disertai angin kencang di sejumlah wilayah Indonesia.",
+      "hoax_probability": 0.5443,
+      "confidence_percentage": 54.43
+    }
+  ],
+  "v1_baseline_comparison": {
+    "model_name": "v1 (Original Notebook Model)",
+    "test_samples": 4052,
+    "accuracy": 0.8771,
+    "precision": 0.8271,
+    "recall": 0.9536,
+    "f1": 0.8858,
+    "roc_auc": 0.9586,
+    "prefixed_accuracy": 0.8722,
+    "prefixed_f1": 0.8791,
+    "by_length": {
+      "label_0_4-10": {
+        "count": 350,
+        "accuracy": 0.4571
+      },
+      "label_0_11-15": {
+        "count": 510,
+        "accuracy": 0.7255
+      },
+      "label_0_16-25": {
+        "count": 426,
+        "accuracy": 0.8944
+      },
+      "label_0_26-40": {
+        "count": 458,
+        "accuracy": 0.9432
+      },
+      "label_0_41+": {
+        "count": 282,
+        "accuracy": 0.9894
+      },
+      "label_1_4-10": {
+        "count": 350,
+        "accuracy": 0.9943
+      },
+      "label_1_11-15": {
+        "count": 510,
+        "accuracy": 0.9843
+      },
+      "label_1_16-25": {
+        "count": 426,
+        "accuracy": 0.946
+      },
+      "label_1_26-40": {
+        "count": 458,
+        "accuracy": 0.9301
+      },
+      "label_1_41+": {
+        "count": 282,
+        "accuracy": 0.8972
+      }
+    }
+  }
+}
