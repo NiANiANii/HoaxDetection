@@ -1,36 +1,7 @@
-# Python bytecode & caches
+.venv/
 __pycache__/
 *.py[cod]
-*$py.class
-*.egg-info/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-
-# Virtual environments
-.venv/
-venv/
-env/
-ENV/
-
-# Jupyter Notebook checkpoints
 .ipynb_checkpoints/
-
-# Streamlit secrets & local temp
-.streamlit/secrets.toml
-
-# Logs & temporary files
-*.log
-*.tmp
-*.bak
-
-# OS generated files
 .DS_Store
-Thumbs.db
-desktop.ini
-ehthumbs.db
-
-# IDE files (keep shared .vscode/settings.json)
-.idea/
-*.swp
-*.swo
+*.log
+tmp/
