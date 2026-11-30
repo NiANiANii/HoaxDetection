@@ -9,7 +9,9 @@ import html
 import json
 import os
 import re
+import tempfile
 import warnings
+import zipfile
 from collections import Counter
 
 os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"
@@ -47,7 +49,7 @@ LIGHT_THEME = {
     "border": "#E2DFD7",
     "text": "#18181B",
     "text_soft": "#3F3F46",
-    "muted": "#71717A",
+    "muted": "#52525B",
     "grid": "#EFECE6",
     "accent": "#3730A3",
     "accent_soft": "rgba(55, 48, 163, 0.12)",
@@ -77,7 +79,7 @@ DARK_THEME = {
     "text_soft": "#D4D4D8",
     "muted": "#A1A1AA",
     "grid": "#232834",
-    "accent": "#6366F1",
+    "accent": "#818CF8",
     "accent_soft": "rgba(99, 102, 241, 0.18)",
     "secondary_series": "#94A3B8",
     "hoax": "#F87171",
@@ -121,7 +123,7 @@ PRESET_SAMPLES = {
 }
 
 st.set_page_config(
-    page_title="VeriFakta — Analitik Deteksi Hoaks",
+    page_title="VeriFakta - Analitik Deteksi Hoaks",
     page_icon=BRAND_MARK_PATH,
     layout="wide",
     initial_sidebar_state="expanded",
@@ -208,18 +210,57 @@ def apply_editorial_layout(
 def section_heading(icon_name: str, title: str, subtitle: str | None = None) -> None:
     icon_html = svg_icon(icon_name, size=17, color="currentColor")
     st.markdown(
-        f'<div class="vf-section-head">{icon_html}<span class="vf-section-title">{html.escape(title)}</span></div>',
+        f'<div class="vf-section-head">{icon_html}<span class="vf-section-title" role="heading" aria-level="2">{html.escape(title)}</span></div>',
         unsafe_allow_html=True,
     )
     if subtitle:
         st.markdown(f'<div class="vf-section-sub">{html.escape(subtitle)}</div>', unsafe_allow_html=True)
+
+_COMPAT_NONE_KEYS = {"quantization_config", "input_axes", "output_axes"}
+
+def _strip_unsupported_keras_keys(obj):
+    if isinstance(obj, dict):
+        return {
+            k: _strip_unsupported_keras_keys(v)
+            for k, v in obj.items()
+            if not (k in _COMPAT_NONE_KEYS and v is None)
+        }
+    if isinstance(obj, list):
+        return [_strip_unsupported_keras_keys(item) for item in obj]
+    return obj
+
+
+def _load_keras_model_compat(model_path: str):
+    """Load .keras model, stripping newer Keras config keys if older Keras fails to deserialize."""
+    try:
+        return keras.models.load_model(model_path)
+    except (TypeError, ValueError) as exc:
+        msg = str(exc)
+        if not any(key in msg for key in _COMPAT_NONE_KEYS):
+            raise
+        with tempfile.NamedTemporaryFile(suffix=".keras", delete=False) as tmp:
+            tmp_path = tmp.name
+        try:
+            with zipfile.ZipFile(model_path, "r") as zin, zipfile.ZipFile(
+                tmp_path, "w", zipfile.ZIP_DEFLATED
+            ) as zout:
+                for item in zin.infolist():
+                    data = zin.read(item.filename)
+                    if item.filename == "config.json":
+                        cfg = _strip_unsupported_keras_keys(json.loads(data.decode("utf-8")))
+                        data = json.dumps(cfg).encode("utf-8")
+                    zout.writestr(item, data)
+            return keras.models.load_model(tmp_path)
+        finally:
+            if os.path.exists(tmp_path):
+                os.remove(tmp_path)
 
 
 @st.cache_resource(show_spinner="Memuat model BiLSTM (.keras)...")
 def load_model_and_vocab():
     if not os.path.exists(MODEL_PATH):
         raise FileNotFoundError(f"File model tidak ditemukan di {MODEL_PATH}")
-    model = keras.models.load_model(MODEL_PATH)
+    model = _load_keras_model_compat(MODEL_PATH)
     vec_layer = model.get_layer("text_vectorizer")
     vocab_list = [str(v) for v in vec_layer.get_vocabulary()]
     vocab_set = set(vocab_list) - {"", "[UNK]"}
@@ -257,22 +298,29 @@ def load_raw_komdigi() -> pd.DataFrame | None:
 
 
 def predict_texts(model: keras.Model, texts: list[str], use_clean: bool = True) -> np.ndarray:
-    prepared = [clean_text(t) if use_clean else str(t).strip() for t in texts]
-    prepared = [t if t else "kosong" for t in prepared]
-    return model.predict(tf.constant(prepared), batch_size=64, verbose=0).ravel()
+    if not texts:
+        return np.array([], dtype=float)
+    prepared = tuple((clean_text(t) if use_clean else str(t).strip()) or "kosong" for t in texts)
+    return _cached_predict_tuple(model, prepared)
 
 
-def compute_token_sensitivity(
-    model: keras.Model,
-    tokens: list[str],
+@st.cache_data(show_spinner=False, max_entries=128)
+def _cached_predict_tuple(_model: keras.Model, prepared_texts: tuple[str, ...]) -> np.ndarray:
+    return _model.predict(tf.constant(list(prepared_texts)), batch_size=64, verbose=0).ravel()
+
+
+@st.cache_data(show_spinner=False, max_entries=64)
+def _cached_token_sensitivity(
+    _model: keras.Model,
+    tokens_tuple: tuple[str, ...],
     base_prob: float,
     max_tokens_eval: int = 35,
 ) -> list[tuple[str, float]]:
-    if len(tokens) < 2:
+    if len(tokens_tuple) < 2:
         return []
     seen: set[str] = set()
     unique_tokens: list[str] = []
-    for tok in tokens[:120]:
+    for tok in tokens_tuple[:120]:
         if tok not in seen:
             seen.add(tok)
             unique_tokens.append(tok)
@@ -281,17 +329,25 @@ def compute_token_sensitivity(
 
     masked_texts, labels = [], []
     for tok in unique_tokens:
-        without_tok = [t for t in tokens if t != tok]
+        without_tok = [t for t in tokens_tuple if t != tok]
         if without_tok:
             masked_texts.append(" ".join(without_tok))
             labels.append(tok)
 
     if not masked_texts:
         return []
-    probs_without = model.predict(tf.constant(masked_texts), batch_size=64, verbose=0).ravel()
+    probs_without = _model.predict(tf.constant(masked_texts), batch_size=64, verbose=0).ravel()
     impacts = [(tok, float(base_prob - p_wo)) for tok, p_wo in zip(labels, probs_without)]
     impacts.sort(key=lambda x: abs(x[1]), reverse=True)
     return impacts[:10]
+
+def compute_token_sensitivity(
+    model: keras.Model,
+    tokens: list[str],
+    base_prob: float,
+    max_tokens_eval: int = 35,
+) -> list[tuple[str, float]]:
+    return _cached_token_sensitivity(model, tuple(tokens), float(base_prob), max_tokens_eval)
 
 
 def classify_verdict(prob: float, threshold: float, margin: float) -> dict[str, str]:
@@ -334,7 +390,8 @@ def render_risk_meter_html(prob: float, threshold: float, margin: float) -> str:
         f'<div class="vf-risk-number">{pct:.1f}%</div></div>'
         f'<span class="vf-risk-zone vf-risk-zone--{variant}">{zone_txt}</span>'
         f'</div>'
-        f'<div class="vf-risk-track">'
+        f'<div class="vf-risk-track" role="progressbar" aria-valuenow="{pct:.1f}" '
+        f'aria-valuemin="0" aria-valuemax="100" aria-label="Skor Risiko Hoaks {pct:.1f}% ({zone_txt})">'
         f'<div class="vf-risk-fill vf-risk-fill--{variant}" style="width:{pct:.1f}%;"></div>'
         f'<div class="vf-risk-thresh" style="left:calc({thresh_pct:.1f}% - 1px);" title="Threshold {thresh_pct:.0f}%"></div>'
         f'</div>'
@@ -362,6 +419,8 @@ def render_token_badges(tokens: list[str], vocab_set: set[str]) -> str:
 
 def render_topbar(metrics: dict | None) -> str:
     acc_str = f"{metrics['test_evaluation']['accuracy']*100:.2f}% Acc" if metrics else "Model Siap"
+    df_raw = load_raw_komdigi()
+    archive_str = f"{len(df_raw):,} Arsip" if df_raw is not None else "Arsip Komdigi"
     icon_html = svg_icon("shield_check", size=22, color="#FFFFFF")
     st.markdown(
         f"""
@@ -370,13 +429,13 @@ def render_topbar(metrics: dict | None) -> str:
                 <div class="vf-brand-icon">{icon_html}</div>
                 <div>
                     <div class="vf-eyebrow">Komdigi Fact-Check Intelligence</div>
-                    <div class="vf-brand-title">VeriFakta Analytics</div>
+                    <div class="vf-brand-title" role="heading" aria-level="1">VeriFakta Analytics</div>
                     <div class="vf-brand-sub">Deteksi Klaim Berita Hoaks Berbahasa Indonesia &middot; Bidirectional LSTM</div>
                 </div>
             </div>
             <div class="vf-status-pill">
-                <span class="vf-status-dot"></span>
-                <span>BiLSTM v2 &middot; {acc_str} &middot; 17.185 Arsip</span>
+                <span class="vf-status-dot" aria-hidden="true"></span>
+                <span>BiLSTM v2 &middot; {acc_str} &middot; {archive_str}</span>
             </div>
         </div>
         """,
@@ -393,12 +452,14 @@ def render_topbar(metrics: dict | None) -> str:
     return active_page or "Verifikasi Berita"
 
 
-def render_sidebar(metrics: dict | None) -> tuple[float, float, bool]:
+def render_sidebar(metrics: dict | None, active_page: str = "Verifikasi Berita") -> tuple[float, float, bool]:
     st.sidebar.markdown(
         f'<div class="vf-section-head">{svg_icon("sliders", 16, "currentColor")}'
-        '<span class="vf-section-title">Kalibrasi Deteksi</span></div>',
+        '<span class="vf-section-title" role="heading" aria-level="2">Kalibrasi Deteksi</span></div>',
         unsafe_allow_html=True,
     )
+    if active_page != "Verifikasi Berita":
+        st.sidebar.caption("Pengaturan di bawah berlaku pada halaman **Verifikasi Berita**.")
     threshold = st.sidebar.slider(
         "Ambang Batas Hoaks",
         min_value=0.10,
@@ -426,20 +487,20 @@ def render_sidebar(metrics: dict | None) -> tuple[float, float, bool]:
     st.sidebar.markdown("<br>", unsafe_allow_html=True)
     st.sidebar.markdown(
         f'<div class="vf-section-head">{svg_icon("layers", 16, "currentColor")}'
-        '<span class="vf-section-title">Spesifikasi Model</span></div>',
+        '<span class="vf-section-title" role="heading" aria-level="2">Spesifikasi Model</span></div>',
         unsafe_allow_html=True,
     )
     if metrics:
         info = metrics["model_info"]
         st.sidebar.markdown(
             f"""
-            <table class="vf-spec-table">
-                <tr><td>Arsitektur</td><td>BiLSTM + Embedding</td></tr>
-                <tr><td>Parameter</td><td>{info['total_params']:,}</td></tr>
-                <tr><td>Kosakata</td><td>{info['max_tokens']:,} token</td></tr>
-                <tr><td>Panjang Maks.</td><td>{info['max_seq_len']} token</td></tr>
-                <tr><td>Best Epoch</td><td>Epoch {info['best_epoch']}</td></tr>
-                <tr><td>ROC-AUC</td><td>{metrics['test_evaluation']['roc_auc']:.4f}</td></tr>
+            <table class="vf-spec-table" aria-label="Spesifikasi Model BiLSTM">
+                <tr><th scope="row">Arsitektur</th><td>BiLSTM + Embedding</td></tr>
+                <tr><th scope="row">Parameter</th><td>{info['total_params']:,}</td></tr>
+                <tr><th scope="row">Kosakata</th><td>{info['max_tokens']:,} token</td></tr>
+                <tr><th scope="row">Panjang Maks.</th><td>{info['max_seq_len']} token</td></tr>
+                <tr><th scope="row">Best Epoch</th><td>Epoch {info['best_epoch']}</td></tr>
+                <tr><th scope="row">ROC-AUC</th><td>{metrics['test_evaluation']['roc_auc']:.4f}</td></tr>
             </table>
             """,
             unsafe_allow_html=True,
@@ -449,7 +510,7 @@ def render_sidebar(metrics: dict | None) -> tuple[float, float, bool]:
         """
         <div class="vf-palette-wrap">
             Proporsi Warna 60-30-10
-            <div class="vf-palette-bar">
+            <div class="vf-palette-bar" aria-hidden="true">
                 <div class="vf-palette-60"></div>
                 <div class="vf-palette-30"></div>
                 <div class="vf-palette-10"></div>
@@ -485,7 +546,7 @@ def render_single_verification(
             placeholder="Tempel judul atau isi pesan yang ingin diverifikasi...",
         )
         act1, act2, _ = st.columns([1.2, 0.9, 3.5])
-        act1.button("Periksa Berita", type="primary", width="stretch", icon=":material/search:")
+        act1.button("Periksa", type="primary", width="stretch", icon=":material/search:")
         act2.button("Bersihkan", width="stretch", on_click=set_sample_text, args=("",))
 
         st.markdown('<div class="vf-hint-label">Contoh Cepat</div>', unsafe_allow_html=True)
@@ -504,7 +565,23 @@ def render_single_verification(
         st.info("Ketik teks berita atau pilih salah satu contoh cepat di atas untuk memulai analisis.")
         return
 
-    prob = float(predict_texts(model, [raw_input], use_clean=use_clean)[0])
+    prefix_str = "beredar video di media sosial yang mengklaim bahwa "
+    if cleaned.startswith(("beredar ", "viral ", "tersebar ")):
+        alt_text = re.sub(
+            r"^(?:beredar|viral|tersebar).*?\b(?:bahwa|mengklaim|mengeklaim|menyatakan)\s+",
+            "",
+            cleaned,
+        ).strip() or cleaned
+        alt_label = "Tanpa prefiks medsos"
+    else:
+        alt_text = prefix_str + cleaned
+        alt_label = "Dengan prefiks medsos"
+
+    with st.spinner("Menganalisis teks..."):
+        main_prepared = cleaned if use_clean else raw_input.strip()
+        probs_pair = _cached_predict_tuple(model, (main_prepared or "kosong", alt_text))
+    prob = float(probs_pair[0])
+    alt_prob = float(probs_pair[1])
     conf = (prob if prob >= threshold else 1.0 - prob) * 100.0
     verdict = classify_verdict(prob, threshold, margin)
     eval_len = min(len(tokens), 120)
@@ -559,19 +636,6 @@ def render_single_verification(
             section_heading("activity", "Meter Risiko & Uji Prefiks")
             st.markdown(render_risk_meter_html(prob, threshold, margin), unsafe_allow_html=True)
 
-            prefix_str = "beredar video di media sosial yang mengklaim bahwa "
-            if cleaned.startswith(("beredar ", "viral ", "tersebar ")):
-                alt_text = re.sub(
-                    r"^(?:beredar|viral|tersebar).*?\b(?:bahwa|mengklaim|mengeklaim|menyatakan)\s+",
-                    "",
-                    cleaned,
-                ).strip() or cleaned
-                alt_label = "Tanpa prefiks medsos"
-            else:
-                alt_text = prefix_str + cleaned
-                alt_label = "Dengan prefiks medsos"
-
-            alt_prob = float(predict_texts(model, [alt_text], use_clean=False)[0])
             delta_p = (alt_prob - prob) * 100.0
             st.markdown(
                 f"""
@@ -615,9 +679,31 @@ def render_single_verification(
                 )
                 fig_imp.add_vline(x=0, line_color=t["border"], line_width=1.2)
                 st.plotly_chart(fig_imp, width="stretch")
+            else:
+                st.info("Teks minimal membutuhkan 2 kata untuk analisis kontribusi Leave-One-Out.")
 
 
-def render_batch_verification(model: keras.Model, threshold: float, use_clean: bool, t: dict) -> None:
+def _read_uploaded_csv(uploaded) -> pd.DataFrame:
+    """Read uploaded CSV safely with delimiter and encoding fallbacks."""
+    raw_bytes = uploaded.getvalue()
+    if not raw_bytes.strip():
+        raise ValueError("File CSV kosong.")
+    last_err: Exception | None = None
+    for enc in ("utf-8-sig", "utf-8", "latin-1"):
+        try:
+            return pd.read_csv(pd.io.common.BytesIO(raw_bytes), sep=None, engine="python", encoding=enc)
+        except Exception as exc:
+            last_err = exc
+    raise ValueError(f"Format CSV tidak dapat dibaca ({last_err}).")
+
+
+def render_batch_verification(
+    model: keras.Model,
+    threshold: float,
+    margin: float,
+    use_clean: bool,
+    t: dict,
+) -> None:
     with st.container(border=True):
         u_col, b_col, r_col = st.columns([2.4, 1.1, 0.7], vertical_alignment="bottom")
         uploaded = u_col.file_uploader("Unggah file CSV berisi daftar teks berita", type=["csv"])
@@ -636,7 +722,14 @@ def render_batch_verification(model: keras.Model, threshold: float, use_clean: b
     batch_df: pd.DataFrame | None = None
     text_col = "text"
     if uploaded is not None:
-        batch_df = pd.read_csv(uploaded)
+        try:
+            batch_df = _read_uploaded_csv(uploaded)
+        except ValueError as exc:
+            st.error(f"Gagal membaca file CSV: {exc} Pastikan file berformat CSV valid (pemisah koma atau titik koma) dan memiliki header kolom.")
+            return
+        if batch_df.empty or len(batch_df.columns) == 0:
+            st.warning("File CSV tidak memiliki baris data atau kolom yang dapat diproses.")
+            return
         text_col = st.selectbox("Kolom berisi teks berita", options=list(batch_df.columns))
     elif "batch_demo_df" in st.session_state:
         batch_df = st.session_state["batch_demo_df"]
@@ -645,23 +738,41 @@ def render_batch_verification(model: keras.Model, threshold: float, use_clean: b
         st.info("Unggah file CSV atau klik 'Muat 30 Sampel Uji' untuk melakukan verifikasi massal.")
         return
 
-    probs = predict_texts(model, batch_df[text_col].astype(str).tolist(), use_clean=use_clean)
-    res_df = batch_df.copy()
+    raw_texts = batch_df[text_col].fillna("").astype(str).str.strip()
+    valid_mask = raw_texts.str.len() > 0
+    skipped_count = int((~valid_mask).sum())
+    if not valid_mask.any():
+        st.warning(f"Kolom `{text_col}` tidak memiliki teks yang dapat dianalisis (semua baris kosong).")
+        return
+    if skipped_count > 0:
+        st.info(f"{skipped_count} baris kosong pada kolom `{text_col}` dilewati dari proses klasifikasi.")
+
+    valid_df = batch_df.loc[valid_mask].copy()
+    probs = predict_texts(model, raw_texts.loc[valid_mask].tolist(), use_clean=use_clean)
+    low = max(0.0, threshold - margin)
+    high = min(1.0, threshold + margin)
+    res_df = valid_df.copy()
     res_df["probabilitas_hoaks"] = np.round(probs, 4)
-    res_df["prediksi"] = np.where(probs >= threshold, "Hoaks", "Fakta")
+    res_df["prediksi"] = np.where(
+        probs >= high,
+        "Hoaks",
+        np.where(probs <= low, "Fakta", "Perlu Tinjauan"),
+    )
     res_df["keyakinan"] = np.round(np.where(probs >= threshold, probs, 1.0 - probs) * 100.0, 1)
 
     n_total = len(res_df)
     n_hoax = int((res_df["prediksi"] == "Hoaks").sum())
-    n_fact = n_total - n_hoax
+    n_fact = int((res_df["prediksi"] == "Fakta").sum())
+    n_warn = int((res_df["prediksi"] == "Perlu Tinjauan").sum())
     avg_conf = float(res_df["keyakinan"].mean())
 
     k1, k2, k3, k4 = st.columns(4)
-    k1.metric("Total Dianalisis", f"{n_total:,}", border=True)
+    k1.metric("Total Dianalisis", f"{n_total:,}", f"{n_warn:,} perlu tinjauan" if n_warn else None, delta_color="off", delta_arrow="off", border=True)
     k2.metric("Terindikasi Hoaks", f"{n_hoax:,}", f"{n_hoax/n_total*100:.1f}%", delta_color="off", delta_arrow="off", border=True)
     k3.metric("Valid / Fakta", f"{n_fact:,}", f"{n_fact/n_total*100:.1f}%", delta_color="off", delta_arrow="off", border=True)
     k4.metric("Rata-rata Keyakinan", f"{avg_conf:.1f}%", border=True)
 
+    batch_color_map = {"Hoaks": t["hoax"], "Fakta": t["fact"], "Perlu Tinjauan": t["warn"]}
     c1, c2 = st.columns(2, gap="medium")
     with c1:
         with st.container(border=True):
@@ -673,7 +784,7 @@ def render_batch_verification(model: keras.Model, threshold: float, use_clean: b
                 values="Jumlah",
                 hole=0.60,
                 color="Prediksi",
-                color_discrete_map={"Hoaks": t["hoax"], "Fakta": t["fact"]},
+                color_discrete_map=batch_color_map,
             )
             apply_editorial_layout(fig_pie, t, title="Proporsi Klasifikasi Batch", height=300)
             st.plotly_chart(fig_pie, width="stretch")
@@ -685,7 +796,7 @@ def render_batch_verification(model: keras.Model, threshold: float, use_clean: b
                 x="probabilitas_hoaks",
                 color="prediksi",
                 nbins=16,
-                color_discrete_map={"Hoaks": t["hoax"], "Fakta": t["fact"]},
+                color_discrete_map=batch_color_map,
             )
             apply_editorial_layout(
                 fig_hist,
@@ -702,14 +813,14 @@ def render_batch_verification(model: keras.Model, threshold: float, use_clean: b
         f_col, d_col = st.columns([2, 1], vertical_alignment="center")
         filter_pred = f_col.segmented_control(
             "Filter hasil",
-            options=["Semua", "Hoaks", "Fakta"],
+            options=["Semua", "Hoaks", "Perlu Tinjauan", "Fakta"],
             default="Semua",
             label_visibility="collapsed",
         )
         view_df = res_df if filter_pred in (None, "Semua") else res_df[res_df["prediksi"] == filter_pred]
         d_col.download_button(
             "Unduh Hasil CSV",
-            data=res_df.to_csv(index=False).encode("utf-8"),
+            data=view_df.to_csv(index=False).encode("utf-8"),
             file_name="hasil_verifikasi_hoaks.csv",
             mime="text/csv",
             width="stretch",
@@ -740,17 +851,11 @@ def render_page_verification(
     use_clean: bool,
     t: dict,
 ) -> None:
-    mode = st.segmented_control(
-        "Mode Verifikasi",
-        options=["Teks Tunggal", "Batch CSV"],
-        default="Teks Tunggal",
-        label_visibility="collapsed",
-        key="verify_mode",
-    )
-    if mode == "Batch CSV":
-        render_batch_verification(model, threshold, use_clean, t)
-    else:
+    tab_single, tab_batch = st.tabs(["Teks Tunggal", "Batch CSV"])
+    with tab_single:
         render_single_verification(model, vocab_set, threshold, margin, use_clean, t)
+    with tab_batch:
+        render_batch_verification(model, threshold, margin, use_clean, t)
 
 
 def render_page_evaluation(metrics: dict | None, t: dict) -> None:
@@ -820,7 +925,7 @@ def render_page_evaluation(metrics: dict | None, t: dict) -> None:
                 barmode="group",
                 color_discrete_map={
                     "v2 Fakta": t["fact"],
-                    "v2 Hoaks": t["accent"],
+                    "v2 Hoaks": t["hoax"],
                     "v1 Lama (Fakta)": t["muted"],
                 },
             )
@@ -947,13 +1052,21 @@ def render_page_eda(t: dict) -> None:
         return
 
     valid_dates = df_raw.dropna(subset=["published_dt"]).copy()
+    if valid_dates.empty:
+        st.warning("Tidak ada data tanggal publikasi yang valid pada arsip Komdigi.")
+        return
+
     min_year = int(valid_dates["published_dt"].dt.year.min())
     max_year = int(valid_dates["published_dt"].dt.year.max())
     all_topics = sorted(valid_dates["topics"].fillna("Tidak Diketahui").unique().tolist())
 
     with st.container(border=True):
         f1, f2 = st.columns([1.2, 1.5], gap="large")
-        yr_range = f1.slider("Rentang Tahun Publikasi", min_year, max_year, (min_year, max_year))
+        if min_year < max_year:
+            yr_range = f1.slider("Rentang Tahun Publikasi", min_year, max_year, (min_year, max_year))
+        else:
+            yr_range = (min_year, max_year)
+            f1.text_input("Tahun Publikasi", value=str(min_year), disabled=True)
         sel_topics = f2.multiselect(
             "Filter Topik",
             options=all_topics,
@@ -966,6 +1079,9 @@ def render_page_eda(t: dict) -> None:
         & (valid_dates["published_dt"].dt.year <= yr_range[1])
         & (valid_dates["topics"].fillna("Tidak Diketahui").isin(sel_topics or all_topics))
     ].copy()
+    if filtered.empty:
+        st.info("Tidak ada artikel Komdigi yang cocok dengan kombinasi rentang tahun dan topik tersebut. Ubah atau kosongkan filter untuk melihat data.")
+        return
 
     monthly = (
         filtered.assign(bulan=filtered["published_dt"].dt.to_period("M").dt.to_timestamp())
@@ -1006,6 +1122,11 @@ def render_page_eda(t: dict) -> None:
                 fig_top.update_xaxes(range=[0, float(topics_df["Jumlah"].max()) * 1.18])
             st.plotly_chart(fig_top, width="stretch")
 
+    section_heading(
+        "layers",
+        "Distribusi Data Latih Olahan (Keseluruhan)",
+        "Statistik korpus latih seimbang; tidak dipengaruhi oleh filter tahun dan topik arsip Komdigi di atas.",
+    )
     c3, c4 = st.columns(2, gap="medium")
     with c3:
         with st.container(border=True):
@@ -1091,11 +1212,19 @@ def main() -> None:
     t = get_theme_tokens()
     inject_styles()
 
-    model, vocab_set = load_model_and_vocab()
     metrics = load_metrics()
+    try:
+        model, vocab_set = load_model_and_vocab()
+    except Exception as exc:
+        render_topbar(metrics)
+        st.error(
+            f"Gagal memuat model BiLSTM (`models/hoax_bilstm_model.keras`): {exc}. "
+            "Pastikan file model tersedia dan versi TensorFlow/Keras sesuai."
+        )
+        st.stop()
 
     active_page = render_topbar(metrics)
-    threshold, margin, use_clean = render_sidebar(metrics)
+    threshold, margin, use_clean = render_sidebar(metrics, active_page)
 
     if active_page == "Performa Model":
         render_page_evaluation(metrics, t)

@@ -10,11 +10,11 @@ html, body, [class*="css"] {
 .stApp {
     --vf-bg: light-dark(#F5F4F0, #0F1115);
     --vf-surface: light-dark(#FFFFFF, #171A21);
-    --vf-surface-alt: light-dark(#EFECE6, #1E222B);
+    --vf-surface-alt: light-dark(#F9F8F5, #1E222B);
     --vf-border: light-dark(#E2DFD7, #262B36);
     --vf-text: light-dark(#18181B, #F4F4F5);
     --vf-text-soft: light-dark(#3F3F46, #D4D4D8);
-    --vf-muted: light-dark(#6B7280, #A1A1AA);
+    --vf-muted: light-dark(#52525B, #A1A1AA);
     --vf-accent: light-dark(#3730A3, #818CF8);
     --vf-accent-solid: light-dark(#3730A3, #6366F1);
     --vf-accent-soft: light-dark(rgba(55, 48, 163, 0.10), rgba(99, 102, 241, 0.16));
@@ -60,6 +60,8 @@ html, body, [class*="css"] {
     display: flex;
     align-items: center;
     gap: 14px;
+    min-width: 0;
+    flex: 1 1 280px;
 }
 
 .vf-brand-icon {
@@ -181,6 +183,72 @@ html, body, [class*="css"] {
     border-radius: 12px !important;
 }
 
+/* Rounded Boxed Tabs (Teks Tunggal / Batch CSV — Streamlit 1.65 React Aria) */
+[data-testid="stTabs"] > div {
+    gap: 0 !important;
+}
+
+[data-testid="stTabs"] [role="tablist"] {
+    gap: 6px !important;
+    border-bottom: none !important;
+    padding-bottom: 0 !important;
+    margin-bottom: -1px !important;
+    position: relative !important;
+    z-index: 2 !important;
+    background: transparent !important;
+}
+
+[data-testid="stTabs"] [role="tablist"]::after,
+[data-testid="stTab"] .react-aria-SelectionIndicator {
+    display: none !important;
+}
+
+[data-testid="stTab"] {
+    background: var(--vf-surface-alt) !important;
+    border: 1px solid var(--vf-border) !important;
+    border-bottom: 1px solid var(--vf-border) !important;
+    border-radius: 10px 10px 0 0 !important;
+    padding: 8px 18px !important;
+    height: auto !important;
+    color: var(--vf-muted) !important;
+    font-weight: 500 !important;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+[data-testid="stTab"]:hover,
+[data-testid="stTab"][data-hovered] {
+    color: var(--vf-text) !important;
+}
+
+[data-testid="stTab"][aria-selected="true"],
+[data-testid="stTab"][data-selected] {
+    background: transparent !important;
+    color: var(--vf-accent) !important;
+    font-weight: 600 !important;
+    border-color: var(--vf-border) !important;
+    border-bottom: 1px solid var(--vf-bg) !important;
+    position: relative !important;
+    z-index: 3 !important;
+}
+
+/* Hilangkan gap padding-top 1rem bawaan Streamlit stTabPanel */
+[data-testid="stTabPanel"],
+.stTabPanel,
+div[class*="e1ac7blb5"] {
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+}
+
+/* Hanya box container pertama di dalam tab panel yang menempel & pojok kiri atas lurus */
+[data-testid="stTabPanel"] > div > div:first-child,
+[data-testid="stTabPanel"] div[class*="e6x7pi3"]:has(> div > textarea),
+[data-testid="stTabPanel"] div[class*="e6x7pi3"]:has(> div [data-testid="stFileUploader"]),
+[data-testid="stTabPanel"] div[class*="st-emotion-cache"]:has(> div > textarea),
+[data-testid="stTabPanel"] div[class*="st-emotion-cache"]:has(> div [data-testid="stFileUploader"]) {
+    border-top-left-radius: 0 !important;
+    margin-top: 0 !important;
+}
+
 /* Semantic Verdict Banner */
 .vf-verdict {
     display: flex;
@@ -238,6 +306,7 @@ html, body, [class*="css"] {
     grid-template-columns: repeat(3, 1fr);
     border-top: 1px solid var(--vf-border);
     padding-top: 14px;
+    padding-bottom: 10px;
     gap: 12px;
 }
 
@@ -341,6 +410,8 @@ html, body, [class*="css"] {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
     padding: 10px 12px;
     border-radius: 8px;
     background: var(--vf-surface-alt);
@@ -369,6 +440,8 @@ html, body, [class*="css"] {
     border-radius: 6px;
     font-size: 0.8rem;
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    max-width: 100%;
+    overflow-wrap: anywhere;
 }
 
 .vf-token--known {
@@ -393,15 +466,26 @@ html, body, [class*="css"] {
 .vf-spec-table {
     width: 100%;
     border-collapse: collapse;
+    border: none !important;
     font-size: 0.81rem;
 }
 
-.vf-spec-table td {
-    padding: 6px 0;
-    border-bottom: 1px solid var(--vf-border);
+.vf-spec-table tr {
+    border: none !important;
+    background: transparent !important;
 }
 
+.vf-spec-table th,
+.vf-spec-table td {
+    padding: 7px 4px !important;
+    border: none !important;
+    border-bottom: 1px solid var(--vf-border) !important;
+}
+
+.vf-spec-table th[scope="row"],
 .vf-spec-table td:first-child {
+    text-align: left;
+    font-weight: 400;
     color: var(--vf-muted);
 }
 
@@ -410,6 +494,11 @@ html, body, [class*="css"] {
     font-weight: 600;
     color: var(--vf-text);
     font-variant-numeric: tabular-nums;
+}
+
+.vf-spec-table tr:last-child th,
+.vf-spec-table tr:last-child td {
+    border-bottom: none !important;
 }
 
 /* 60-30-10 Swatch Bar */
@@ -434,4 +523,69 @@ html, body, [class*="css"] {
 
 footer {
     visibility: hidden;
+}
+
+:focus-visible {
+    outline: 2px solid var(--vf-accent);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vf-risk-fill {
+        transition: none;
+    }
+}
+
+@media (pointer: coarse) {
+    .stButton > button,
+    .stDownloadButton > button {
+        min-height: 44px;
+    }
+    .vf-token-wrap {
+        line-height: 2.15;
+    }
+}
+
+@media (max-width: 1024px) {
+    [data-testid="stMetric"] {
+        padding: 12px 14px !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .block-container {
+        padding-top: 3.5rem !important;
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+    }
+    .vf-status-pill {
+        max-width: 100%;
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 640px) {
+    .vf-verdict {
+        flex-direction: column;
+        gap: 10px;
+        padding: 14px;
+    }
+    .vf-verdict-meta,
+    .vf-verdict-advice {
+        overflow-wrap: anywhere;
+    }
+    .vf-stat-strip {
+        grid-template-columns: 1fr;
+    }
+    .vf-stat-item {
+        min-width: 0;
+        padding-right: 0;
+        padding-bottom: 10px;
+        border-right: none;
+        border-bottom: 1px solid var(--vf-border);
+    }
+    .vf-stat-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
 }
