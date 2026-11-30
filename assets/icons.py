@@ -37,8 +37,8 @@ SVG_ICONS: dict[str, str] = {
     ),
     "sliders": (
         '<path d="M4 7H20M4 17H20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
-        '<circle cx="9" cy="7" r="2.2" fill="#FFFFFF" stroke="currentColor" stroke-width="1.8"/>'
-        '<circle cx="15" cy="17" r="2.2" fill="#FFFFFF" stroke="currentColor" stroke-width="1.8"/>'
+        '<circle cx="9" cy="7" r="2.2" fill="var(--vf-bg, #FFFFFF)" stroke="currentColor" stroke-width="1.8"/>'
+        '<circle cx="15" cy="17" r="2.2" fill="var(--vf-bg, #FFFFFF)" stroke="currentColor" stroke-width="1.8"/>'
     ),
 }
 
@@ -48,6 +48,7 @@ def svg_icon(name: str, size: int = 18, color: str = "currentColor") -> str:
     body = SVG_ICONS.get(name, SVG_ICONS["activity"])
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" '
-        f'viewBox="0 0 24 24" fill="none" style="color:{color};flex-shrink:0;display:inline-block;vertical-align:middle;">'
+        f'viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false" '
+        f'style="color:{color};flex-shrink:0;display:inline-block;vertical-align:middle;">'
         f"{body}</svg>"
     )
